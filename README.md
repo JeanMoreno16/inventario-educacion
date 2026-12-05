@@ -26,7 +26,7 @@ Sistema web para registrar y consultar los **bienes** de una institución educat
 
 ## 1. Qué hace el sistema
 
-- Registra **propietarios** (cédula, apellidos, nombres, correo y teléfono).
+- Registra **propietarios** (cédula, apellidos, nombres, cargo y teléfono).
 - Registra **bienes** (nombre, ubicación, estado, quién lo registra y a quién se asigna).
 - Genera automáticamente el **código del bien** con el formato `BIE-000001`.
 - Muestra una tabla con el **inventario completo** y el propietario de cada bien.
@@ -80,7 +80,7 @@ inventario-educacion/
 | `ced_propietario` | VARCHAR(10), único | Cédula validada |
 | `ape_propietario` | VARCHAR(100) | Apellidos |
 | `nom_propietario` | VARCHAR(100) | Nombres |
-| `cor_propietario` | VARCHAR(100), opcional | Correo electrónico |
+| `car_propietario` | VARCHAR(100), opcional | Cargo |
 | `tel_propietario` | VARCHAR(15), opcional | Teléfono |
 
 ### Tabla `tbl_bienes`
@@ -208,7 +208,7 @@ Para detener el programa, presiona `Ctrl + C` en la terminal.
 ## 7. Cómo usar el formulario
 
 ### Registrar un propietario
-1. En el recuadro **Registrar propietario** llena cédula (10 dígitos), apellidos y nombres. Correo y teléfono son opcionales.
+1. En el recuadro **Registrar propietario** llena cédula (10 dígitos), apellidos y nombres. Cargo y teléfono son opcionales.
 2. Presiona **Guardar propietario**.
 3. Si todo está bien, aparece un mensaje verde. Si hay un problema (cédula inválida o repetida), aparece un mensaje rojo con el motivo.
 

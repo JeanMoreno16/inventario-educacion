@@ -30,7 +30,6 @@ def mensaje_error(e):
     conocidos = {
         "CK_propietario_ced": "La cédula no es válida.",
         "UQ_propietario_ced": "Ya existe un propietario con esa cédula.",
-        "CK_propietario_correo": "El correo no tiene un formato válido.",
         "CK_propietario_tel": "El teléfono solo puede tener números.",
         "CK_bienes_estado": "Estado no permitido.",
         "FK_bienes_propietario": "El propietario seleccionado no existe.",
@@ -79,7 +78,7 @@ def registrar_propietario():
                 f["ced"].strip(),
                 f["ape"].strip(),
                 f["nom"].strip(),
-                f.get("cor", "").strip() or None,
+                f.get("car", "").strip() or None,
                 f.get("tel", "").strip() or None,
             ),
         )
