@@ -1,3 +1,5 @@
+Integrantes: Jean Moreno, Erick Guillen
+
 # Inventario Educación
 
 Sistema web para registrar y consultar los **bienes** de una institución educativa y los **propietarios** a quienes se asignan. Está hecho con **Python (Flask)** y una base de datos **SQL Server**.
