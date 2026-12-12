@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block titulo %}Inventario · Inventario Educación{% endblock %}
+
+{% block contenido %}
+<div class="container py-4">
+
+  <h1 class="h3 mb-4"><i class="bi bi-box-seam-fill text-success"></i> Inventario</h1>
+
+  <div class="row g-4">
+    <!-- Formulario -->
+    <div class="col-12 col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+          <i class="bi bi-plus-circle-fill"></i> Nuevo bien
+        </div>
+        <div class="card-body">
+          <form method="post" action="{{ url_for('inventario') }}">
+            <div class="mb-2">
+              <label for="nom" class="form-label">Nombre del bien</label>
+              <input class="form-control text-uppercase" id="nom" name="nom" required maxlength="240">
+            </div>
+            <div class="mb-2">
+              <label for="ubi" class="form-label">Ubicación</label>
+              <input class="form-control" id="ubi" name="ubi" required maxlength="100">
+            </div>
+            <div class="mb-2">
+              <label for="est" class="form-label">Estado</label>
+              <select class="form-select" id="est" name="est" required>
+                <option>BUENO</option>
+                <option>REGULAR</option>
+                <option>MALO</option>
+                <option>EXCELENTE</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="pro" class="form-label">Asignar a <span class="text-muted">(opcional)</span></label>
+              <select class="form-select" id="pro" name="pro">
+                <option value="">— Sin asignar —</option>
+                {% for t in trabajadores %}
+                <option value="{{ t.ced_propietario }}">{{ t.nombre }} ({{ t.ced_propietario }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <p class="small text-muted">
+              <i class="bi bi-info-circle"></i> Se registra a nombre de <strong>{{ session.usuario }}</strong>.
+            </p>
+            <button type="submit" class="btn btn-success w-100">
+              <i class="bi bi-save-fill"></i> Guardar bien
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="col-12 col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <i class="bi bi-table"></i> Bienes registrados
+          <span class="badge bg-success">{{ bienes|length }}</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped table-hover mb-0 align-middle">
+            <thead>
+              <tr><th>Código</th><th>Nombre</th><th>Ubicación</th><th>Estado</th><th>Registrado por</th><th>Asignado a</th></tr>
+            </thead>
+            <tbody>
+              {% for b in bienes %}
+              <tr>
+                <td class="fw-bold text-nowrap">{{ b.cod_bien }}</td>
+                <td>{{ b.nom_bien }}</td>
+                <td>{{ b.ubi_bien }}</td>
+                <td>
+                  {% set colores = {'EXCELENTE': 'primary', 'BUENO': 'success', 'REGULAR': 'warning', 'MALO': 'danger'} %}
+                  <span class="badge bg-{{ colores.get(b.est_bien, 'secondary') }}">{{ b.est_bien }}</span>
+                </td>
+                <td>{{ b.registrado_por }}</td>
+                <td>{{ b.propietario or '—' }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" class="text-center text-muted">Aún no hay bienes registrados.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

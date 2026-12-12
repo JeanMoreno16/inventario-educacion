@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block titulo %}Trabajadores · Inventario Educación{% endblock %}
+
+{% block contenido %}
+<div class="container py-4">
+
+  <h1 class="h3 mb-4"><i class="bi bi-people-fill text-primary"></i> Registro de Trabajadores</h1>
+
+  <div class="row g-4">
+    <!-- Formulario -->
+    <div class="col-12 col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <i class="bi bi-person-plus-fill"></i> Nuevo trabajador
+        </div>
+        <div class="card-body">
+          <form method="post" action="{{ url_for('trabajadores') }}">
+            <div class="mb-2">
+              <label for="ced" class="form-label">Cédula</label>
+              <input class="form-control" id="ced" name="ced" required maxlength="10"
+                     pattern="[0-9]{10}" title="10 dígitos" inputmode="numeric">
+            </div>
+            <div class="mb-2">
+              <label for="ape" class="form-label">Apellidos</label>
+              <input class="form-control" id="ape" name="ape" required maxlength="100">
+            </div>
+            <div class="mb-2">
+              <label for="nom" class="form-label">Nombres</label>
+              <input class="form-control" id="nom" name="nom" required maxlength="100">
+            </div>
+            <div class="mb-2">
+              <label for="car" class="form-label">Cargo <span class="text-muted">(opcional)</span></label>
+              <input class="form-control" id="car" name="car" maxlength="100">
+            </div>
+            <div class="mb-3">
+              <label for="tel" class="form-label">Teléfono <span class="text-muted">(opcional)</span></label>
+              <input class="form-control" id="tel" name="tel" maxlength="15"
+                     pattern="[0-9+]*" inputmode="tel">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="bi bi-save-fill"></i> Guardar trabajador
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista -->
+    <div class="col-12 col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <i class="bi bi-list-ul"></i> Trabajadores registrados
+          <span class="badge bg-primary">{{ trabajadores|length }}</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped table-hover mb-0 align-middle">
+            <thead>
+              <tr><th>Cédula</th><th>Apellidos</th><th>Nombres</th><th>Cargo</th><th>Teléfono</th></tr>
+            </thead>
+            <tbody>
+              {% for t in trabajadores %}
+              <tr>
+                <td>{{ t.ced_propietario }}</td>
+                <td>{{ t.ape_propietario }}</td>
+                <td>{{ t.nom_propietario }}</td>
+                <td>{{ t.car_propietario or '—' }}</td>
+                <td>{{ t.tel_propietario or '—' }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-center text-muted">Aún no hay trabajadores registrados.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

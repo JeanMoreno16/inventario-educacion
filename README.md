@@ -2,7 +2,7 @@ Integrantes: Jean Moreno, Erick Guillen
 
 # Inventario Educación
 
-Sistema web para registrar y consultar los **bienes** de una institución educativa y los **propietarios** a quienes se asignan. Está hecho con **Python (Flask)** y una base de datos **MySQL / MariaDB** administrada con **phpMyAdmin** (WAMP).
+Sistema web para registrar y consultar los **bienes** de una institución educativa y los **trabajadores** a quienes se asignan, con login, dashboard y diseño responsivo (Bootstrap). Está hecho con **Python (Flask)** y una base de datos **MySQL / MariaDB** administrada con **phpMyAdmin** (WAMP).
 
 > El proyecto se hizo primero en SQL Server y luego se migró a MySQL. Los dos scripts están en la carpeta `db/`.
 
@@ -31,16 +31,19 @@ Sistema web para registrar y consultar los **bienes** de una institución educat
 
 ## 1. Qué hace el sistema
 
-- Registra **propietarios** (cédula, apellidos, nombres, cargo y teléfono).
-- Registra **bienes** (nombre, ubicación, estado, quién lo registra y a quién se asigna).
+- **Login**: solo entran los usuarios registrados en la tabla `tbl_usuario` (la contraseña se guarda cifrada).
+- **Dashboard** con un **menú** y dos botones grandes con iconos: **Registro de Trabajadores** e **Inventario**. Al pasar el mouse (o tocar, en celular) cada botón muestra un **toast** que explica qué hace.
+- Registra **trabajadores** (cédula, apellidos, nombres, cargo y teléfono). En la base de datos son los *propietarios* de los bienes.
+- Registra **bienes** (nombre, ubicación, estado y a qué trabajador se asigna). *Quién lo registra* se guarda solo: es el usuario que inició sesión.
 - Genera automáticamente el **código del bien** con el formato `BIE-000001`.
-- Muestra una tabla con el **inventario completo** y el propietario de cada bien.
+- Muestra una tabla con el **inventario completo** y el trabajador al que está asignado cada bien.
+- Es **responsivo**: se adapta a computadora, tablet y celular (Bootstrap).
 - Valida los datos tanto en el formulario como en la base de datos:
   - La **cédula ecuatoriana** debe ser real (provincia, tercer dígito y dígito verificador).
   - No se pueden repetir cédulas.
   - El **nombre del bien** se guarda siempre en **MAYÚSCULAS**.
   - El **estado** solo puede ser `BUENO`, `REGULAR`, `MALO` o `EXCELENTE`.
-  - Un bien solo se puede asignar a un propietario que exista.
+  - Un bien solo se puede asignar a un trabajador que exista.
 
 ## 2. Tecnologías usadas
 
@@ -52,16 +55,24 @@ Sistema web para registrar y consultar los **bienes** de una institución educat
 | **Flask** | Convierte el programa en una página web |
 | **PyMySQL** | Conexión entre Python y MySQL |
 | **python-dotenv** | Lee la configuración privada del archivo `.env` |
-| **HTML y CSS** | Pantalla del formulario |
+| **HTML, CSS y JavaScript** | Pantallas del sistema |
+| **Bootstrap 5** y **Bootstrap Icons** | Diseño responsivo, menú, iconos y toasts (se cargan desde internet, CDN) |
 | **Git y GitHub** | Control de versiones y trabajo en equipo |
 
 ## 3. Estructura del proyecto
 
 ```
 inventario-educacion/
-├── app.py                          # Programa principal (rutas y conexión a la base)
+├── app.py                          # Programa principal (login, rutas y conexión a la base)
 ├── templates/
-│   └── index.html                  # Pantalla: formularios y tabla
+│   ├── base.html                   # Plantilla común: menú, toasts y Bootstrap
+│   ├── login.html                  # Pantalla de inicio de sesión
+│   ├── dashboard.html              # Dashboard con los dos botones
+│   ├── trabajadores.html           # Registro y lista de trabajadores
+│   └── inventario.html             # Registro de bienes y tabla del inventario
+├── static/
+│   ├── css/estilos.css             # Estilos propios
+│   └── js/toasts.js                # Función para mostrar los toasts
 ├── db/
 │   ├── inventario_educacion_mysql.sql      # Script para MySQL/MariaDB (phpMyAdmin)
 │   └── inventario_educacion_sqlserver.sql  # Script original para SQL Server
@@ -103,6 +114,17 @@ inventario-educacion/
 | `pro_bien` | VARCHAR(10), opcional, FK | Cédula del propietario al que se asigna |
 
 **Relación:** `tbl_bienes.pro_bien` → `tbl_propietario_educacion.ced_propietario`
+
+### Tabla `tbl_usuario` (login)
+
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `id_usuario` | INT, autoincremental, PK | Identificador |
+| `usu_usuario` | VARCHAR(15), único | Nombre de usuario |
+| `cla_usuario` | VARCHAR(255) | Contraseña **cifrada** (hash de `werkzeug.security`) |
+| `nom_usuario` | VARCHAR(100) | Nombre que se muestra en el sistema |
+
+Usuario de prueba: **`admin`** / contraseña **`admin123`**.
 
 ### Otros objetos de la base
 
@@ -154,7 +176,7 @@ También puedes hacerlo desde VS Code: `Ctrl + Shift + P` → **Git: Clone** →
 
 > ⚠️ **Advertencia:** el script **elimina y vuelve a crear** la base `inventario_educacion` si ya existía. Si ya tenías datos en una base con ese nombre, se perderán.
 
-Al terminar, la base queda creada con 2 propietarios y 3 bienes de prueba.
+Al terminar, la base queda creada con el usuario `admin` (contraseña `admin123`), 2 trabajadores y 3 bienes de prueba.
 
 ### Paso 3. Crear el entorno virtual e instalar las librerías
 
@@ -210,38 +232,54 @@ SECRET_KEY=cambia-esta-clave
 python app.py
 ```
 
-Abre en el navegador: **http://127.0.0.1:5000**
+Abre en el navegador: **http://127.0.0.1:5000** e inicia sesión con el usuario **`admin`** y la contraseña **`admin123`**.
 
 Para detener el programa, presiona `Ctrl + C` en la terminal.
 
 > Cada vez que abras una terminal nueva, activa de nuevo el entorno con `venv\Scripts\activate` antes de ejecutar `python app.py`.
 
-## 7. Cómo usar el formulario
+## 7. Cómo usar el sistema
 
-### Registrar un propietario
-1. En el recuadro **Registrar propietario** llena cédula (10 dígitos), apellidos y nombres. Cargo y teléfono son opcionales.
-2. Presiona **Guardar propietario**.
-3. Si todo está bien, aparece un mensaje verde. Si hay un problema (cédula inválida o repetida), aparece un mensaje rojo con el motivo.
+### Iniciar sesión
+Escribe tu usuario y contraseña y presiona **Entrar**. El botón del ojo muestra u oculta la contraseña. Si los datos están mal, aparece un toast rojo.
+
+### Dashboard y menú
+- Arriba está el **menú**: Dashboard, Trabajadores, Inventario y **Cerrar sesión**. En celular se abre con el botón ☰.
+- En el centro hay dos botones grandes:
+  - **Registro de Trabajadores** (azul).
+  - **Inventario** (verde).
+- **En computadora**: al pasar el mouse sobre un botón aparece un toast que explica qué hace. Un clic entra.
+- **En celular**: el primer toque muestra el toast y el segundo toque entra.
+
+### Registrar un trabajador
+1. Entra a **Registro de Trabajadores**. Llena cédula (10 dígitos), apellidos y nombres. Cargo y teléfono son opcionales.
+2. Presiona **Guardar trabajador**.
+3. Si todo está bien, aparece un toast verde y el trabajador sale en la tabla. Si hay un problema (cédula inválida o repetida), aparece un toast rojo con el motivo.
 
 ### Registrar un bien
-1. En el recuadro **Registrar bien** escribe el nombre, la ubicación, elige el estado y escribe quién registra.
-2. Opcionalmente, elige el propietario en la lista **Asignar a**.
-3. Presiona **Guardar bien**. El mensaje confirma el código generado, por ejemplo `BIE-000004`.
+1. Entra a **Inventario**. Escribe el nombre, la ubicación y elige el estado.
+2. Opcionalmente, elige el trabajador en la lista **Asignar a**.
+3. Presiona **Guardar bien**. El toast confirma el código generado, por ejemplo `BIE-000004`. El bien queda registrado a nombre del usuario que inició sesión.
 
 ### Ver el inventario
-La tabla inferior muestra todos los bienes, del más reciente al más antiguo, con su código, estado, quién lo registró y su propietario.
+La tabla de la página **Inventario** muestra todos los bienes, del más reciente al más antiguo, con su código, estado (con colores), quién lo registró y a quién está asignado.
 
 ## 8. Pruebas sugeridas
 
 | # | Prueba | Resultado esperado |
 |---|---|---|
-| 1 | Abrir la página | Se ven los dos formularios y los 3 bienes de prueba |
-| 2 | Registrar propietario con cédula `1710034065` | Error: ya existe un propietario con esa cédula |
-| 3 | Registrar propietario con cédula `1234567890` | Error: cédula no válida |
-| 4 | Registrar propietario con una cédula real nueva | Mensaje verde de registro correcto |
-| 5 | Registrar bien con nombre en minúsculas | Se guarda en MAYÚSCULAS |
-| 6 | Registrar bien y asignarlo a un propietario | Aparece en la tabla con su código y su propietario |
-| 7 | Registrar bien sin propietario | En la tabla aparece «—» en propietario |
+| 1 | Abrir `http://127.0.0.1:5000/inventario` sin iniciar sesión | Te manda al login |
+| 2 | Iniciar sesión con una contraseña incorrecta | Toast rojo: usuario o contraseña incorrectos |
+| 3 | Iniciar sesión con `admin` / `admin123` | Entra al Dashboard |
+| 4 | Pasar el mouse sobre cada botón del Dashboard | Aparece un toast que explica qué hace |
+| 5 | Registrar trabajador con cédula `1710034065` | Error: ya existe un trabajador con esa cédula |
+| 6 | Registrar trabajador con cédula `1234567890` | Error: cédula no válida |
+| 7 | Registrar trabajador con una cédula real nueva | Toast verde de registro correcto |
+| 8 | Registrar bien con nombre en minúsculas | Se guarda en MAYÚSCULAS |
+| 9 | Registrar bien y asignarlo a un trabajador | Aparece en la tabla con su código y su trabajador |
+| 10 | Registrar bien sin trabajador | En la tabla aparece «—» en *Asignado a* |
+| 11 | Abrir el sistema en el celular (o reducir la ventana) | El menú se convierte en ☰ y los botones se ponen uno debajo del otro |
+| 12 | Presionar **Cerrar sesión** | Vuelve al login |
 
 Cédulas de los datos de prueba: `1710034065` y `1713175071`.
 
@@ -260,12 +298,20 @@ Cédulas de los datos de prueba: `1710034065` y `1713175071`.
 | `/phpmyadmin` da *Not Found* | En tu versión de WAMP la carpeta tiene el número de versión | Entrar a `http://localhost` y hacer clic en **phpMyAdmin** |
 | Error al importar en phpMyAdmin | Se importó el script de SQL Server | Usar `inventario_educacion_mysql.sql`, no el de `_sqlserver` |
 | Los códigos saltan un número (ej. `BIE-000004` → `BIE-000006`) | Un registro que falló reservó ese número | Es normal en MySQL con `AUTO_INCREMENT` |
+| *Table 'inventario_educacion.tbl_usuario' doesn't exist* al iniciar sesión | La base se creó con una versión anterior del script (sin login) | Volver a importar `db/inventario_educacion_mysql.sql` en phpMyAdmin (borra y crea la base con los datos de prueba) |
+| No se ven los iconos ni el diseño | No hay internet (Bootstrap se carga desde CDN) | Conectarse a internet y recargar la página |
 | `Unable to copy venvlauncher.exe` | Se ejecutó `python -m venv` con el entorno activo | Ejecutar `deactivate`, borrar la carpeta `venv` y repetir el Paso 3 |
 
 ## 10. Capturas de pantalla
 
-### Formulario y tabla de inventario
-![Formulario](docs/capturas/formulario.png)
+### Login
+![Login](docs/capturas/login.png)
+
+### Dashboard
+![Dashboard](docs/capturas/dashboard.png)
+
+### Inventario
+![Inventario](docs/capturas/inventario.png)
 
 ### Base de datos en phpMyAdmin
 ![Base de datos](docs/capturas/base_de_datos.png)

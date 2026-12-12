@@ -1,0 +1,38 @@
+/* Estilos propios (lo demás lo hace Bootstrap) */
+
+/* Login */
+.fondo-login {
+  background: linear-gradient(135deg, #0d6efd, #20c997);
+}
+
+.caja-login {
+  max-width: 400px;
+}
+
+/* Botones grandes del dashboard */
+.boton-menu {
+  border-radius: 15px;
+  padding: 40px 20px;
+  transition: transform 0.2s;
+}
+
+.boton-menu:hover,
+.boton-menu:focus {
+  transform: scale(1.03);
+}
+
+.boton-menu i {
+  font-size: 4rem;
+  display: block;
+}
+
+/* En celular los botones son un poco más pequeños */
+@media (max-width: 576px) {
+  .boton-menu {
+    padding: 25px 15px;
+  }
+
+  .boton-menu i {
+    font-size: 3rem;
+  }
+}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block titulo %}Dashboard · Inventario Educación{% endblock %}
+
+{% block contenido %}
+<div class="container py-4">
+
+  <div class="text-center mb-4">
+    <h1 class="h2">Hola, {{ session.nombre }} 👋</h1>
+    <p class="text-muted mb-0">¿Qué deseas hacer hoy? Selecciona una opción.</p>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-12 col-md-6 col-lg-5">
+      <a href="{{ url_for('trabajadores') }}" class="btn btn-primary w-100 shadow boton-menu"
+         data-titulo="Registro de Trabajadores"
+         data-texto="Aquí puedes registrar a los trabajadores (cédula, nombres, cargo y teléfono) y ver la lista de los que ya están registrados."
+         data-color="primary" data-icono="bi-people-fill">
+        <i class="bi bi-people-fill"></i>
+        <span class="fs-4 fw-bold">Registro de Trabajadores</span>
+      </a>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-5">
+      <a href="{{ url_for('inventario') }}" class="btn btn-success w-100 shadow boton-menu"
+         data-titulo="Inventario"
+         data-texto="Aquí puedes registrar los bienes de la institución, asignarlos a un trabajador y ver todo el inventario con su código."
+         data-color="success" data-icono="bi-box-seam-fill">
+        <i class="bi bi-box-seam-fill"></i>
+        <span class="fs-4 fw-bold">Inventario</span>
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // En computadora: el toast sale al pasar el mouse sobre el botón.
+  // En celular (no hay mouse): el primer toque muestra el toast y el segundo entra.
+  var esCelular = window.matchMedia('(hover: none)').matches;
+  var botones = document.querySelectorAll('.boton-menu');
+
+  botones.forEach(function (boton) {
+    var yaSeMostro = false;
+
+    function avisar() {
+      if (yaSeMostro) return;
+      yaSeMostro = true;
+      var texto = boton.dataset.texto;
+      if (esCelular) texto += ' Toca otra vez para entrar.';
+      ocultarToasts();  // solo un toast a la vez
+      mostrarToast(boton.dataset.titulo, texto, boton.dataset.color, boton.dataset.icono);
+      setTimeout(function () { yaSeMostro = false; }, 4000);
+    }
+
+    boton.addEventListener('mouseenter', avisar);
+    boton.addEventListener('focus', avisar);
+
+    if (esCelular) {
+      var tocado = false;
+      boton.addEventListener('click', function (e) {
+        // primer toque: solo muestra el toast. Segundo toque: entra.
+        if (!tocado) {
+          e.preventDefault();
+          tocado = true;
+          avisar();
+        }
+      });
+    }
+  });
+
+  // Toast de ayuda al entrar al dashboard
+  mostrarToast('Ayuda',
+    esCelular ? 'Toca un botón para ver qué hace.' : 'Pasa el mouse sobre un botón para ver qué hace.',
+    'secondary', 'bi-info-circle-fill');
+</script>
+{% endblock %}

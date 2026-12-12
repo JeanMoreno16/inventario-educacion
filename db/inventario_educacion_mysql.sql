@@ -139,6 +139,20 @@ CREATE TABLE tbl_bienes (
 CREATE INDEX IX_bienes_pro_bien ON tbl_bienes (pro_bien);
 
 /* =====================================================================
+   3.1 TABLA: tbl_usuario (usuarios que pueden entrar al sistema)
+   La contraseña NO se guarda en texto plano: se guarda cifrada (hash)
+   con werkzeug.security desde Python.
+   ===================================================================== */
+CREATE TABLE tbl_usuario (
+    id_usuario  INT          NOT NULL AUTO_INCREMENT,
+    usu_usuario VARCHAR(15)  NOT NULL,                       -- Nombre de usuario
+    cla_usuario VARCHAR(255) NOT NULL,                       -- Contraseña cifrada
+    nom_usuario VARCHAR(100) NOT NULL,                       -- Nombre para mostrar
+    CONSTRAINT PK_usuario PRIMARY KEY (id_usuario),
+    CONSTRAINT UQ_usuario_usu UNIQUE (usu_usuario)
+) ENGINE = InnoDB;
+
+/* =====================================================================
    4. PROCEDIMIENTOS ALMACENADOS
    ===================================================================== */
 DELIMITER $$
@@ -228,6 +242,10 @@ LEFT JOIN tbl_propietario_educacion p
 /* =====================================================================
    6. DATOS DE PRUEBA
    ===================================================================== */
+-- Usuario de prueba para el login:  usuario: admin   contraseña: admin123
+INSERT INTO tbl_usuario (usu_usuario, cla_usuario, nom_usuario) VALUES
+('admin', 'scrypt:32768:8:1$os26Xv82ZJDWOxDf$437226dcc2597ce2d4017e7fe9d1a75ad37a90c80cd9625fdca1d843055e988829877579eef3518a284b1b8c33dd9a55a4edd0d15c5468d24996bd9ee93678c2', 'Administrador');
+
 CALL sp_registrar_propietario('1710034065', 'Perez Gomez', 'Juan Carlos', 'Docente', '0991234567');
 CALL sp_registrar_propietario('1713175071', 'Lopez Mora',  'Maria Elena', 'Rectora', '0987654321');
 
@@ -238,6 +256,7 @@ CALL sp_registrar_bien('Pizarra acrilica',  'Aula 1',             'Excelente', '
 /* =====================================================================
    7. CONSULTAS DE VERIFICACIÓN
    ===================================================================== */
+SELECT id_usuario, usu_usuario, nom_usuario FROM tbl_usuario;
 SELECT * FROM tbl_propietario_educacion;
 SELECT * FROM tbl_bienes;
 SELECT * FROM vw_inventario;

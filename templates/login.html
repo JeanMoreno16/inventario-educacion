@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block titulo %}Iniciar sesión · Inventario Educación{% endblock %}
+{% block clase_body %}fondo-login{% endblock %}
+{% block clase_footer %}text-white{% endblock %}
+
+{% block contenido %}
+<div class="container flex-grow-1 d-flex align-items-center justify-content-center py-5">
+  <div class="card shadow caja-login w-100">
+    <div class="card-body p-4">
+
+      <div class="text-center mb-4">
+        <i class="bi bi-shield-lock-fill text-primary" style="font-size: 3.5rem;"></i>
+        <h1 class="h4 mt-2 mb-0">Inventario Educación</h1>
+        <p class="text-muted">Inicia sesión para continuar</p>
+      </div>
+
+      <form method="post" action="{{ url_for('login') }}">
+        <label for="usu" class="form-label">Usuario</label>
+        <div class="input-group mb-3">
+          <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+          <input type="text" class="form-control" id="usu" name="usu" value="{{ usu or '' }}"
+                 placeholder="Ingresa tu usuario" maxlength="15" required autofocus>
+        </div>
+
+        <label for="cla" class="form-label">Contraseña</label>
+        <div class="input-group mb-4">
+          <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+          <input type="password" class="form-control" id="cla" name="cla"
+                 placeholder="Ingresa tu contraseña" required>
+          <button class="btn btn-outline-secondary" type="button" id="ver-clave" title="Mostrar contraseña">
+            <i class="bi bi-eye-fill"></i>
+          </button>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 btn-lg">
+          <i class="bi bi-box-arrow-in-right"></i> Entrar
+        </button>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Botón del ojito para mostrar u ocultar la contraseña
+  document.getElementById('ver-clave').addEventListener('click', function () {
+    var campo = document.getElementById('cla');
+    var icono = this.querySelector('i');
+    if (campo.type === 'password') {
+      campo.type = 'text';
+      icono.className = 'bi bi-eye-slash-fill';
+    } else {
+      campo.type = 'password';
+      icono.className = 'bi bi-eye-fill';
+    }
+  });
+</script>
+{% endblock %}
