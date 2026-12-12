@@ -146,9 +146,11 @@ También puedes hacerlo desde VS Code: `Ctrl + Shift + P` → **Git: Clone** →
 ### Paso 2. Crear la base de datos
 
 1. Inicia **WAMP** y espera a que el ícono se ponga en **verde**.
-2. Abre en el navegador **http://localhost/phpmyadmin** y entra con el usuario `root` y la contraseña vacía. En *Elección del servidor* elige **MySQL** o **MariaDB** (el que uses) y **anota el puerto**: normalmente `3306` es MySQL y `3307` es MariaDB.
-3. Entra a la pestaña **Importar**, pulsa **Seleccionar archivo**, elige `db/inventario_educacion_mysql.sql` y pulsa **Continuar** (o **Importar**).
-4. A la izquierda aparecerá la base `inventario_educacion` con sus tablas, la vista y, en **Rutinas**, la función y los procedimientos.
+2. Abre en el navegador **http://localhost** (página de inicio de WAMP). En la sección *Tools* (Herramientas) haz clic en **phpMyAdmin**. En esa misma página aparecen los puertos: **anota el puerto** del motor que vas a usar (normalmente `3306` es MySQL y `3307` es MariaDB).
+   > La dirección de phpMyAdmin cambia según la versión de WAMP (por ejemplo `http://localhost/phpmyadmin5.2.3`), por eso es mejor entrar desde la página de inicio.
+3. Inicia sesión con el usuario `root` y la contraseña vacía. En *Elección del servidor* elige **MySQL** o **MariaDB**: el mismo motor cuyo puerto anotaste.
+4. Entra a la pestaña **Importar**, pulsa **Seleccionar archivo**, elige `db/inventario_educacion_mysql.sql` y pulsa **Continuar** (o **Importar**).
+5. A la izquierda aparecerá la base `inventario_educacion` con sus tablas, la vista y, en **Rutinas**, la función y los procedimientos.
 
 > ⚠️ **Advertencia:** el script **elimina y vuelve a crear** la base `inventario_educacion` si ya existía. Si ya tenías datos en una base con ese nombre, se perderán.
 
@@ -185,7 +187,7 @@ Abre el archivo `.env` y edítalo:
 | Variable | Qué poner |
 |---|---|
 | `DB_HOST` | `localhost` |
-| `DB_PORT` | El puerto que anotaste en phpMyAdmin: `3306` (MySQL) o `3307` (MariaDB) |
+| `DB_PORT` | El puerto que anotaste en la página de inicio de WAMP: `3306` (MySQL) o `3307` (MariaDB) |
 | `DB_NAME` | `inventario_educacion` (no cambiar) |
 | `DB_USER` | `root` (usuario por defecto de WAMP) |
 | `DB_PASSWORD` | Vacío (en WAMP `root` no tiene contraseña), salvo que le hayas puesto una |
@@ -251,9 +253,11 @@ Cédulas de los datos de prueba: `1710034065` y `1713175071`.
 | `requirements.txt` no encontrado | La terminal está en otra carpeta | Usar `dir` para verificar que aparece `app.py` y entrar con `cd` a la carpeta correcta |
 | Error al ejecutar `venv\Scripts\activate` | La terminal es PowerShell | Cambiar a **Command Prompt** |
 | *No module named 'pymysql'* | No se instalaron las librerías o el entorno no está activo | Activar `venv` y ejecutar `pip install -r requirements.txt` |
-| *Can't connect to MySQL server* | WAMP apagado o `DB_PORT` incorrecto | Poner WAMP en verde y revisar en phpMyAdmin si usas el puerto `3306` (MySQL) o `3307` (MariaDB) |
+| *Can't connect to MySQL server* | WAMP apagado o `DB_PORT` incorrecto | Poner WAMP en verde y revisar en `http://localhost` si usas el puerto `3306` (MySQL) o `3307` (MariaDB) |
 | *Access denied for user 'root'* | Contraseña incorrecta | Revisar `DB_PASSWORD` (en WAMP, por defecto va vacía) |
 | *Unknown database 'inventario_educacion'* | No se importó el script, o se importó en el otro motor | Importar `db/inventario_educacion_mysql.sql` en phpMyAdmin, en el mismo servidor/puerto que pusiste en `.env` |
+| `http://localhost` muestra un error de **IIS** o WAMP no se pone en verde | IIS (servidor web de Windows) ocupa el puerto 80 que necesita Apache | En PowerShell **como administrador** ejecutar `iisreset /stop` y luego en WAMP **Restart All Services**. Otra opción: en el menú de WAMP, **Apache → Use a port other than 80** (ej. `8888`) y entrar a `http://localhost:8888` |
+| `/phpmyadmin` da *Not Found* | En tu versión de WAMP la carpeta tiene el número de versión | Entrar a `http://localhost` y hacer clic en **phpMyAdmin** |
 | Error al importar en phpMyAdmin | Se importó el script de SQL Server | Usar `inventario_educacion_mysql.sql`, no el de `_sqlserver` |
 | Los códigos saltan un número (ej. `BIE-000004` → `BIE-000006`) | Un registro que falló reservó ese número | Es normal en MySQL con `AUTO_INCREMENT` |
 | `Unable to copy venvlauncher.exe` | Se ejecutó `python -m venv` con el entorno activo | Ejecutar `deactivate`, borrar la carpeta `venv` y repetir el Paso 3 |
