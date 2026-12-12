@@ -4,8 +4,6 @@ Integrantes: Jean Moreno, Erick Guillen
 
 Sistema web para registrar y consultar los **bienes** de una institución educativa y los **trabajadores** a quienes se asignan, con login, dashboard y diseño responsivo (Bootstrap). Está hecho con **Python (Flask)** y una base de datos **MySQL / MariaDB** administrada con **phpMyAdmin** (WAMP).
 
-> El proyecto se hizo primero en SQL Server y luego se migró a MySQL. Los dos scripts están en la carpeta `db/`.
-
 ## Datos del proyecto
 
 
@@ -25,7 +23,6 @@ Sistema web para registrar y consultar los **bienes** de una institución educat
 8. [Pruebas sugeridas](#8-pruebas-sugeridas)
 9. [Solución de problemas](#9-solución-de-problemas)
 10. [Capturas de pantalla](#10-capturas-de-pantalla)
-11. [Migración de SQL Server a MySQL](#11-migración-de-sql-server-a-mysql)
 
 ---
 
@@ -74,8 +71,7 @@ inventario-educacion/
 │   ├── css/estilos.css             # Estilos propios
 │   └── js/toasts.js                # Función para mostrar los toasts
 ├── db/
-│   ├── inventario_educacion_mysql.sql      # Script para MySQL/MariaDB (phpMyAdmin)
-│   └── inventario_educacion_sqlserver.sql  # Script original para SQL Server
+│   └── inventario_educacion.sql    # Script que crea la base de datos (importar en phpMyAdmin)
 ├── docs/
 │   └── capturas/                   # Capturas de pantalla para este README
 ├── requirements.txt                # Librerías de Python necesarias
@@ -171,7 +167,7 @@ También puedes hacerlo desde VS Code: `Ctrl + Shift + P` → **Git: Clone** →
 2. Abre en el navegador **http://localhost** (página de inicio de WAMP). En la sección *Tools* (Herramientas) haz clic en **phpMyAdmin**. En esa misma página aparecen los puertos: **anota el puerto** del motor que vas a usar (normalmente `3306` es MySQL y `3307` es MariaDB).
    > La dirección de phpMyAdmin cambia según la versión de WAMP (por ejemplo `http://localhost/phpmyadmin5.2.3`), por eso es mejor entrar desde la página de inicio.
 3. Inicia sesión con el usuario `root` y la contraseña vacía. En *Elección del servidor* elige **MySQL** o **MariaDB**: el mismo motor cuyo puerto anotaste.
-4. Entra a la pestaña **Importar**, pulsa **Seleccionar archivo**, elige `db/inventario_educacion_mysql.sql` y pulsa **Continuar** (o **Importar**).
+4. Entra a la pestaña **Importar**, pulsa **Seleccionar archivo**, elige `db/inventario_educacion.sql` y pulsa **Continuar** (o **Importar**).
 5. A la izquierda aparecerá la base `inventario_educacion` con sus tablas, la vista y, en **Rutinas**, la función y los procedimientos.
 
 > ⚠️ **Advertencia:** el script **elimina y vuelve a crear** la base `inventario_educacion` si ya existía. Si ya tenías datos en una base con ese nombre, se perderán.
@@ -293,12 +289,11 @@ Cédulas de los datos de prueba: `1710034065` y `1713175071`.
 | *No module named 'pymysql'* | No se instalaron las librerías o el entorno no está activo | Activar `venv` y ejecutar `pip install -r requirements.txt` |
 | *Can't connect to MySQL server* | WAMP apagado o `DB_PORT` incorrecto | Poner WAMP en verde y revisar en `http://localhost` si usas el puerto `3306` (MySQL) o `3307` (MariaDB) |
 | *Access denied for user 'root'* | Contraseña incorrecta | Revisar `DB_PASSWORD` (en WAMP, por defecto va vacía) |
-| *Unknown database 'inventario_educacion'* | No se importó el script, o se importó en el otro motor | Importar `db/inventario_educacion_mysql.sql` en phpMyAdmin, en el mismo servidor/puerto que pusiste en `.env` |
+| *Unknown database 'inventario_educacion'* | No se importó el script, o se importó en el otro motor | Importar `db/inventario_educacion.sql` en phpMyAdmin, en el mismo servidor/puerto que pusiste en `.env` |
 | `http://localhost` muestra un error de **IIS** o WAMP no se pone en verde | IIS (servidor web de Windows) ocupa el puerto 80 que necesita Apache | En PowerShell **como administrador** ejecutar `iisreset /stop` y luego en WAMP **Restart All Services**. Otra opción: en el menú de WAMP, **Apache → Use a port other than 80** (ej. `8888`) y entrar a `http://localhost:8888` |
 | `/phpmyadmin` da *Not Found* | En tu versión de WAMP la carpeta tiene el número de versión | Entrar a `http://localhost` y hacer clic en **phpMyAdmin** |
-| Error al importar en phpMyAdmin | Se importó el script de SQL Server | Usar `inventario_educacion_mysql.sql`, no el de `_sqlserver` |
 | Los códigos saltan un número (ej. `BIE-000004` → `BIE-000006`) | Un registro que falló reservó ese número | Es normal en MySQL con `AUTO_INCREMENT` |
-| *Table 'inventario_educacion.tbl_usuario' doesn't exist* al iniciar sesión | La base se creó con una versión anterior del script (sin login) | Volver a importar `db/inventario_educacion_mysql.sql` en phpMyAdmin (borra y crea la base con los datos de prueba) |
+| *Table 'inventario_educacion.tbl_usuario' doesn't exist* al iniciar sesión | La base se creó con una versión anterior del script (sin login) | Volver a importar `db/inventario_educacion.sql` en phpMyAdmin (borra y crea la base con los datos de prueba) |
 | No se ven los iconos ni el diseño | No hay internet (Bootstrap se carga desde CDN) | Conectarse a internet y recargar la página |
 | `Unable to copy venvlauncher.exe` | Se ejecutó `python -m venv` con el entorno activo | Ejecutar `deactivate`, borrar la carpeta `venv` y repetir el Paso 3 |
 
@@ -315,22 +310,6 @@ Cédulas de los datos de prueba: `1710034065` y `1713175071`.
 
 ### Base de datos en phpMyAdmin
 ![Base de datos](docs/capturas/base_de_datos.png)
-
-## 11. Migración de SQL Server a MySQL
-
-El proyecto empezó en SQL Server. Para usarlo con WAMP/phpMyAdmin se hicieron estos cambios:
-
-| SQL Server | MySQL / MariaDB |
-|---|---|
-| `GO`, `USE master`, `SET SINGLE_USER` | `DROP DATABASE IF EXISTS`, y `DELIMITER $$` para funciones y procedimientos |
-| `INT IDENTITY(1,1)` | `INT AUTO_INCREMENT` |
-| `RAISERROR(...)` | `SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = ...` |
-| `SCOPE_IDENTITY()` / `@@ROWCOUNT` | `LAST_INSERT_ID()` / `IF NOT EXISTS (...)` |
-| `ape + ' ' + nom` | `CONCAT(ape, ' ', nom)` |
-| `LIKE '%[^0-9]%'` | `REGEXP '^[0-9]{10}$'` |
-| `CHECK (dbo.fn_validar_cedula(...) = 1)` | Triggers `BEFORE INSERT/UPDATE` (MySQL no permite funciones propias en un `CHECK`) |
-| `cod_bien AS (...) PERSISTED` | Lo llena `sp_registrar_bien` (MySQL no permite columnas calculadas sobre un `AUTO_INCREMENT`) |
-| `EXEC dbo.sp_x ?, ?` (pyodbc) | `CALL sp_x(%s, %s)` (PyMySQL) |
 
 ---
 

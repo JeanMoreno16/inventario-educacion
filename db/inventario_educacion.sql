@@ -5,7 +5,6 @@
    -> "Continuar".
    Este script se puede ejecutar completo varias veces: si la base ya
    existe, la elimina y la crea de nuevo desde cero.
-   (Versión original para SQL Server: inventario_educacion_sqlserver.sql)
    ===================================================================== */
 
 SET NAMES utf8mb4;
