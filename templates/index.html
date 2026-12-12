@@ -71,7 +71,7 @@
         <label>Asignar a (opcional)</label>
         <select name="pro">
           <option value="">— Sin asignar —</option>
-          {% for p in propietarios %}<option value="{{ p[0] }}">{{ p[1] }} ({{ p[0] }})</option>{% endfor %}
+          {% for p in propietarios %}<option value="{{ p.ced_propietario }}">{{ p.nombre }} ({{ p.ced_propietario }})</option>{% endfor %}
         </select>
         <button type="submit">Guardar bien</button>
       </form>

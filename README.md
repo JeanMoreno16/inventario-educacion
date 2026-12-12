@@ -2,7 +2,9 @@ Integrantes: Jean Moreno, Erick Guillen
 
 # Inventario Educación
 
-Sistema web para registrar y consultar los **bienes** de una institución educativa y los **propietarios** a quienes se asignan. Está hecho con **Python (Flask)** y una base de datos **SQL Server**.
+Sistema web para registrar y consultar los **bienes** de una institución educativa y los **propietarios** a quienes se asignan. Está hecho con **Python (Flask)** y una base de datos **MySQL / MariaDB** administrada con **phpMyAdmin** (WAMP).
+
+> El proyecto se hizo primero en SQL Server y luego se migró a MySQL. Los dos scripts están en la carpeta `db/`.
 
 ## Datos del proyecto
 
@@ -13,16 +15,17 @@ Sistema web para registrar y consultar los **bienes** de una institución educat
 
 ## Contenido
 
-(#1-qué-hace-el-sistema)
-(#2-tecnologías-usadas)
-(#3-estructura-del-proyecto)
-(#4-modelo-de-la-base-de-datos)
-(#5-requisitos-previos)
-(#6-instalación-paso-a-paso)
-(#7-cómo-usar-el-formulario)
-(#8-pruebas-sugeridas)
-(#9-solución-de-problemas)
-(#10-capturas-de-pantalla)
+1. [Qué hace el sistema](#1-qué-hace-el-sistema)
+2. [Tecnologías usadas](#2-tecnologías-usadas)
+3. [Estructura del proyecto](#3-estructura-del-proyecto)
+4. [Modelo de la base de datos](#4-modelo-de-la-base-de-datos)
+5. [Requisitos previos](#5-requisitos-previos)
+6. [Instalación paso a paso](#6-instalación-paso-a-paso)
+7. [Cómo usar el formulario](#7-cómo-usar-el-formulario)
+8. [Pruebas sugeridas](#8-pruebas-sugeridas)
+9. [Solución de problemas](#9-solución-de-problemas)
+10. [Capturas de pantalla](#10-capturas-de-pantalla)
+11. [Migración de SQL Server a MySQL](#11-migración-de-sql-server-a-mysql)
 
 ---
 
@@ -43,10 +46,11 @@ Sistema web para registrar y consultar los **bienes** de una institución educat
 
 | Tecnología | Para qué se usa |
 |---|---|
-| **SQL Server** | Base de datos donde se guardan los datos |
+| **MySQL / MariaDB** (WAMP) | Base de datos donde se guardan los datos |
+| **phpMyAdmin** | Administrar la base de datos desde el navegador |
 | **Python 3.10+** | Lenguaje del programa |
 | **Flask** | Convierte el programa en una página web |
-| **pyodbc** | Conexión entre Python y SQL Server |
+| **PyMySQL** | Conexión entre Python y MySQL |
 | **python-dotenv** | Lee la configuración privada del archivo `.env` |
 | **HTML y CSS** | Pantalla del formulario |
 | **Git y GitHub** | Control de versiones y trabajo en equipo |
@@ -59,7 +63,8 @@ inventario-educacion/
 ├── templates/
 │   └── index.html                  # Pantalla: formularios y tabla
 ├── db/
-│   └── inventario_educacion.sql    # Script que crea la base de datos
+│   ├── inventario_educacion_mysql.sql      # Script para MySQL/MariaDB (phpMyAdmin)
+│   └── inventario_educacion_sqlserver.sql  # Script original para SQL Server
 ├── docs/
 │   └── capturas/                   # Capturas de pantalla para este README
 ├── requirements.txt                # Librerías de Python necesarias
@@ -90,7 +95,7 @@ inventario-educacion/
 | Columna | Tipo | Descripción |
 |---|---|---|
 | `id_bien` | INT, autoincremental, PK | Identificador |
-| `cod_bien` | Columna calculada | Código automático: `BIE-000001` |
+| `cod_bien` | VARCHAR(10), único | Código automático: `BIE-000001` (lo genera `sp_registrar_bien`) |
 | `nom_bien` | VARCHAR(240) | Nombre del bien, solo mayúsculas |
 | `ubi_bien` | VARCHAR(100) | Ubicación |
 | `est_bien` | VARCHAR(50) | `BUENO`, `REGULAR`, `MALO` o `EXCELENTE` |
@@ -104,6 +109,7 @@ inventario-educacion/
 | Objeto | Función |
 |---|---|
 | `fn_validar_cedula` | Función que valida la cédula ecuatoriana (módulo 10) |
+| `trg_propietario_ced_ins` / `trg_propietario_ced_upd` | Triggers que rechazan cédulas inválidas al insertar o modificar |
 | `sp_registrar_propietario` | Procedimiento que registra un propietario |
 | `sp_registrar_bien` | Procedimiento que registra un bien |
 | `sp_asignar_bien` | Procedimiento que asigna o reasigna un bien |
@@ -114,10 +120,9 @@ inventario-educacion/
 Antes de instalar, comprueba que tienes:
 
 - [ ] **Windows 10 u 11**
-- [ ] **SQL Server** (Express o Developer) y **SSMS**
+- [ ] **WAMP Server** (incluye Apache, MySQL, MariaDB y phpMyAdmin). El ícono de WAMP debe estar en **verde**
 - [ ] **Python 3.10 o superior** (en la instalación, marcar *"Add python.exe to PATH"*)
 - [ ] **Git**
-- [ ] **ODBC Driver 17 o 18 for SQL Server** (descarga gratuita de Microsoft)
 - [ ] **VS Code** con la extensión *Python* (recomendado)
 
 Para comprobar Python y Git, abre una terminal y ejecuta:
@@ -140,9 +145,10 @@ También puedes hacerlo desde VS Code: `Ctrl + Shift + P` → **Git: Clone** →
 
 ### Paso 2. Crear la base de datos
 
-1. Abre **SSMS** y conéctate a tu servidor. **Anota el nombre del servidor** (campo *Server name*), por ejemplo `localhost\SQLEXPRESS`.
-2. Menú **Archivo → Abrir → Archivo** y elige `db/inventario_educacion.sql`.
-3. Presiona **F5**.
+1. Inicia **WAMP** y espera a que el ícono se ponga en **verde**.
+2. Abre en el navegador **http://localhost/phpmyadmin** y entra con el usuario `root` y la contraseña vacía. En *Elección del servidor* elige **MySQL** o **MariaDB** (el que uses) y **anota el puerto**: normalmente `3306` es MySQL y `3307` es MariaDB.
+3. Entra a la pestaña **Importar**, pulsa **Seleccionar archivo**, elige `db/inventario_educacion_mysql.sql` y pulsa **Continuar** (o **Importar**).
+4. A la izquierda aparecerá la base `inventario_educacion` con sus tablas, la vista y, en **Rutinas**, la función y los procedimientos.
 
 > ⚠️ **Advertencia:** el script **elimina y vuelve a crear** la base `inventario_educacion` si ya existía. Si ya tenías datos en una base con ese nombre, se perderán.
 
@@ -178,19 +184,20 @@ Abre el archivo `.env` y edítalo:
 
 | Variable | Qué poner |
 |---|---|
-| `DB_SERVER` | El nombre de **tu** servidor SQL (el que anotaste en SSMS) |
+| `DB_HOST` | `localhost` |
+| `DB_PORT` | El puerto que anotaste en phpMyAdmin: `3306` (MySQL) o `3307` (MariaDB) |
 | `DB_NAME` | `inventario_educacion` (no cambiar) |
-| `DB_DRIVER` | `ODBC Driver 17 for SQL Server` o `ODBC Driver 18 for SQL Server`, según el que tengas instalado |
-| `DB_USER` y `DB_PASSWORD` | **Déjalos vacíos** si en SSMS entras con *Autenticación de Windows*. Si entras con usuario y contraseña de SQL Server, escríbelos aquí |
+| `DB_USER` | `root` (usuario por defecto de WAMP) |
+| `DB_PASSWORD` | Vacío (en WAMP `root` no tiene contraseña), salvo que le hayas puesto una |
 | `SECRET_KEY` | Cualquier texto (puedes dejar el que viene) |
 
-Ejemplo con Autenticación de Windows:
+Ejemplo con MariaDB de WAMP:
 
 ```
-DB_SERVER=localhost\SQLEXPRESS
+DB_HOST=localhost
+DB_PORT=3307
 DB_NAME=inventario_educacion
-DB_DRIVER=ODBC Driver 17 for SQL Server
-DB_USER=
+DB_USER=root
 DB_PASSWORD=
 SECRET_KEY=cambia-esta-clave
 ```
@@ -243,10 +250,12 @@ Cédulas de los datos de prueba: `1710034065` y `1713175071`.
 | `python` no se reconoce como comando | Python no está en el PATH | Reinstalar Python marcando *Add python.exe to PATH* y reiniciar el equipo |
 | `requirements.txt` no encontrado | La terminal está en otra carpeta | Usar `dir` para verificar que aparece `app.py` y entrar con `cd` a la carpeta correcta |
 | Error al ejecutar `venv\Scripts\activate` | La terminal es PowerShell | Cambiar a **Command Prompt** |
-| *Data source name not found* | Falta el driver ODBC o `DB_DRIVER` no coincide | Instalar *ODBC Driver 18 for SQL Server* y poner ese nombre en `DB_DRIVER` |
-| *No se pudo conectar a la base de datos* | `DB_SERVER` incorrecto o SQL Server apagado | Copiar exactamente el nombre de *Server name* de SSMS y verificar que el servicio de SQL Server esté iniciado |
-| *Login failed for user* | Credenciales incorrectas | Revisar `DB_USER` y `DB_PASSWORD`, o dejarlos vacíos para usar Autenticación de Windows |
-| *Cannot open database "inventario_educacion"* | No se ejecutó el script de la base | Ejecutar `db/inventario_educacion.sql` en SSMS |
+| *No module named 'pymysql'* | No se instalaron las librerías o el entorno no está activo | Activar `venv` y ejecutar `pip install -r requirements.txt` |
+| *Can't connect to MySQL server* | WAMP apagado o `DB_PORT` incorrecto | Poner WAMP en verde y revisar en phpMyAdmin si usas el puerto `3306` (MySQL) o `3307` (MariaDB) |
+| *Access denied for user 'root'* | Contraseña incorrecta | Revisar `DB_PASSWORD` (en WAMP, por defecto va vacía) |
+| *Unknown database 'inventario_educacion'* | No se importó el script, o se importó en el otro motor | Importar `db/inventario_educacion_mysql.sql` en phpMyAdmin, en el mismo servidor/puerto que pusiste en `.env` |
+| Error al importar en phpMyAdmin | Se importó el script de SQL Server | Usar `inventario_educacion_mysql.sql`, no el de `_sqlserver` |
+| Los códigos saltan un número (ej. `BIE-000004` → `BIE-000006`) | Un registro que falló reservó ese número | Es normal en MySQL con `AUTO_INCREMENT` |
 | `Unable to copy venvlauncher.exe` | Se ejecutó `python -m venv` con el entorno activo | Ejecutar `deactivate`, borrar la carpeta `venv` y repetir el Paso 3 |
 
 ## 10. Capturas de pantalla
@@ -254,8 +263,24 @@ Cédulas de los datos de prueba: `1710034065` y `1713175071`.
 ### Formulario y tabla de inventario
 ![Formulario](docs/capturas/formulario.png)
 
-### Base de datos en SSMS
+### Base de datos en phpMyAdmin
 ![Base de datos](docs/capturas/base_de_datos.png)
+
+## 11. Migración de SQL Server a MySQL
+
+El proyecto empezó en SQL Server. Para usarlo con WAMP/phpMyAdmin se hicieron estos cambios:
+
+| SQL Server | MySQL / MariaDB |
+|---|---|
+| `GO`, `USE master`, `SET SINGLE_USER` | `DROP DATABASE IF EXISTS`, y `DELIMITER $$` para funciones y procedimientos |
+| `INT IDENTITY(1,1)` | `INT AUTO_INCREMENT` |
+| `RAISERROR(...)` | `SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = ...` |
+| `SCOPE_IDENTITY()` / `@@ROWCOUNT` | `LAST_INSERT_ID()` / `IF NOT EXISTS (...)` |
+| `ape + ' ' + nom` | `CONCAT(ape, ' ', nom)` |
+| `LIKE '%[^0-9]%'` | `REGEXP '^[0-9]{10}$'` |
+| `CHECK (dbo.fn_validar_cedula(...) = 1)` | Triggers `BEFORE INSERT/UPDATE` (MySQL no permite funciones propias en un `CHECK`) |
+| `cod_bien AS (...) PERSISTED` | Lo llena `sp_registrar_bien` (MySQL no permite columnas calculadas sobre un `AUTO_INCREMENT`) |
+| `EXEC dbo.sp_x ?, ?` (pyodbc) | `CALL sp_x(%s, %s)` (PyMySQL) |
 
 ---
 

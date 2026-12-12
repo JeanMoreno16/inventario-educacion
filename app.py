@@ -1,7 +1,7 @@
 import os
 import re
 
-import pyodbc
+import pymysql
 from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, request, url_for
 
@@ -12,16 +12,16 @@ app.secret_key = os.getenv("SECRET_KEY", "cambia-esta-clave")
 
 
 def get_conn():
-    driver = os.getenv("DB_DRIVER", "ODBC Driver 17 for SQL Server")
-    server = os.getenv("DB_SERVER", r"localhost\SQLEXPRESS")
-    database = os.getenv("DB_NAME", "inventario_educacion")
-    user = os.getenv("DB_USER")
-    password = os.getenv("DB_PASSWORD")
-    # Sin usuario en .env -> Autenticación de Windows
-    auth = f"UID={user};PWD={password};" if user else "Trusted_Connection=yes;"
-    return pyodbc.connect(
-        f"DRIVER={{{driver}}};SERVER={server};DATABASE={database};"
-        f"{auth}TrustServerCertificate=yes;"
+    # Valores por defecto de WAMP: usuario root sin contraseña.
+    # Puerto: 3306 si usas MySQL, 3307 si usas MariaDB.
+    return pymysql.connect(
+        host=os.getenv("DB_HOST") or "localhost",
+        port=int(os.getenv("DB_PORT") or 3306),
+        user=os.getenv("DB_USER") or "root",
+        password=os.getenv("DB_PASSWORD") or "",
+        database=os.getenv("DB_NAME") or "inventario_educacion",
+        charset="utf8mb4",
+        cursorclass=pymysql.cursors.DictCursor,
     )
 
 
@@ -32,20 +32,23 @@ def mensaje_error(e):
         "UQ_propietario_ced": "Ya existe un propietario con esa cédula.",
         "CK_propietario_tel": "El teléfono solo puede tener números.",
         "CK_bienes_estado": "Estado no permitido.",
+        "CK_bienes_nom_mayus": "El nombre del bien debe estar en mayúsculas.",
         "FK_bienes_propietario": "El propietario seleccionado no existe.",
     }
     for clave, msg in conocidos.items():
         if clave in texto:
             return msg
-    limpio = re.sub(r"\[.*?\]", "", texto).split("(")[0].strip()
+    limpio = re.sub(r"`.*?`", "", texto).split("(")[0].strip()
     return limpio or "Error en la base de datos."
 
 
 def ejecutar_sp(sql, params):
     with get_conn() as conn:
-        cur = conn.cursor()
-        cur.execute(sql, params)
-        fila = cur.fetchone()
+        with conn.cursor() as cur:
+            cur.execute(sql, params)
+            fila = cur.fetchone()
+            while cur.nextset():  # descarta el resultado extra que deja CALL
+                pass
         conn.commit()
         return fila
 
@@ -54,16 +57,16 @@ def ejecutar_sp(sql, params):
 def index():
     propietarios, bienes, error = [], [], None
     try:
-        with get_conn() as conn:
-            cur = conn.cursor()
+        with get_conn() as conn, conn.cursor() as cur:
             cur.execute(
-                "SELECT ced_propietario, ape_propietario + ' ' + nom_propietario "
+                "SELECT ced_propietario, "
+                "CONCAT(ape_propietario, ' ', nom_propietario) AS nombre "
                 "FROM tbl_propietario_educacion ORDER BY ape_propietario"
             )
             propietarios = cur.fetchall()
-            cur.execute("SELECT * FROM dbo.vw_inventario ORDER BY id_bien DESC")
+            cur.execute("SELECT * FROM vw_inventario ORDER BY id_bien DESC")
             bienes = cur.fetchall()
-    except pyodbc.Error as e:
+    except pymysql.Error as e:
         error = "No se pudo conectar a la base de datos: " + mensaje_error(e)
     return render_template("index.html", propietarios=propietarios, bienes=bienes, error=error)
 
@@ -73,7 +76,7 @@ def registrar_propietario():
     f = request.form
     try:
         ejecutar_sp(
-            "EXEC dbo.sp_registrar_propietario ?, ?, ?, ?, ?",
+            "CALL sp_registrar_propietario(%s, %s, %s, %s, %s)",
             (
                 f["ced"].strip(),
                 f["ape"].strip(),
@@ -83,7 +86,7 @@ def registrar_propietario():
             ),
         )
         flash("Propietario registrado correctamente.", "ok")
-    except pyodbc.Error as e:
+    except pymysql.Error as e:
         flash(mensaje_error(e), "error")
     return redirect(url_for("index"))
 
@@ -93,7 +96,7 @@ def registrar_bien():
     f = request.form
     try:
         fila = ejecutar_sp(
-            "EXEC dbo.sp_registrar_bien ?, ?, ?, ?, ?",
+            "CALL sp_registrar_bien(%s, %s, %s, %s, %s)",
             (
                 f["nom"].strip(),
                 f["ubi"].strip(),
@@ -102,8 +105,8 @@ def registrar_bien():
                 f.get("pro") or None,
             ),
         )
-        flash(f"Bien registrado con código {fila.cod_bien}.", "ok")
-    except pyodbc.Error as e:
+        flash(f"Bien registrado con código {fila['cod_bien']}.", "ok")
+    except pymysql.Error as e:
         flash(mensaje_error(e), "error")
     return redirect(url_for("index"))
 

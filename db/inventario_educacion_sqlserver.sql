@@ -1,6 +1,7 @@
 /* =====================================================================
    BASE DE DATOS: inventario_educacion
    Motor: SQL Server (ejecutar en SSMS)
+   (Versión para MySQL/MariaDB: inventario_educacion_mysql.sql)
    Este script se puede ejecutar completo varias veces: si la base ya
    existe, la elimina y la crea de nuevo desde cero.
    ===================================================================== */
@@ -67,14 +68,12 @@ CREATE TABLE tbl_propietario_educacion (
     ced_propietario  VARCHAR(10)  NOT NULL,            -- Validada
     ape_propietario  VARCHAR(100) NOT NULL,
     nom_propietario  VARCHAR(100) NOT NULL,
-    cor_propietario  VARCHAR(100) NULL,
+    car_propietario  VARCHAR(100) NULL,               -- Cargo
     tel_propietario  VARCHAR(15)  NULL,
     CONSTRAINT PK_propietario PRIMARY KEY (id_propietario),
     CONSTRAINT UQ_propietario_ced UNIQUE (ced_propietario),
     CONSTRAINT CK_propietario_ced
         CHECK (dbo.fn_validar_cedula(ced_propietario) = 1),
-    CONSTRAINT CK_propietario_correo
-        CHECK (cor_propietario IS NULL OR cor_propietario LIKE '%_@_%._%'),
     CONSTRAINT CK_propietario_tel
         CHECK (tel_propietario IS NULL OR tel_propietario NOT LIKE '%[^0-9+]%')
 );
@@ -115,7 +114,7 @@ CREATE PROCEDURE dbo.sp_registrar_propietario
     @ced VARCHAR(10),
     @ape VARCHAR(100),
     @nom VARCHAR(100),
-    @cor VARCHAR(100) = NULL,
+    @car VARCHAR(100) = NULL,
     @tel VARCHAR(15)  = NULL
 AS
 BEGIN
@@ -128,9 +127,9 @@ BEGIN
     END
 
     INSERT INTO tbl_propietario_educacion
-        (ced_propietario, ape_propietario, nom_propietario, cor_propietario, tel_propietario)
+        (ced_propietario, ape_propietario, nom_propietario, car_propietario, tel_propietario)
     VALUES
-        (@ced, UPPER(@ape), UPPER(@nom), LOWER(@cor), @tel);
+        (@ced, UPPER(@ape), UPPER(@nom), UPPER(@car), @tel);
 
     SELECT SCOPE_IDENTITY() AS id_propietario;
 END;
@@ -196,11 +195,11 @@ GO
    ===================================================================== */
 EXEC dbo.sp_registrar_propietario
      @ced = '1710034065', @ape = 'Perez Gomez', @nom = 'Juan Carlos',
-     @cor = 'juan.perez@educacion.gob.ec', @tel = '0991234567';
+     @car = 'Docente', @tel = '0991234567';
 
 EXEC dbo.sp_registrar_propietario
      @ced = '1713175071', @ape = 'Lopez Mora', @nom = 'Maria Elena',
-     @cor = 'maria.lopez@educacion.gob.ec', @tel = '0987654321';
+     @car = 'Rectora', @tel = '0987654321';
 
 EXEC dbo.sp_registrar_bien
      @nom = 'Laptop HP ProBook', @ubi = 'Aula 3', @est = 'Bueno',
